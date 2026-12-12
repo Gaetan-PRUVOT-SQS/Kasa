@@ -89,7 +89,7 @@ npm run build
 
 `npm run test:coverage` exécute les tests et échoue si la couverture de lignes descend sous 90 %. Le smoke test Playwright ouvre l'accueil, une fiche, la page À propos et une URL inconnue.
 
-À chaque push sur `main`, GitHub Actions enchaîne le lint, le typecheck, les tests, le seuil de couverture, le build et le smoke test.
+À chaque push ou pull request vers `main`, GitHub Actions enchaîne le lint, le typecheck, les tests, le seuil de couverture, le build et le smoke test.
 
 ## Aperçu
 

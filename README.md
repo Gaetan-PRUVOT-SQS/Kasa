@@ -89,7 +89,7 @@ npm run build
 
 `npm run test:coverage` runs the tests and fails if line coverage drops below 90%. The Playwright smoke test opens the home page, a listing, the about page, and an unknown URL.
 
-On every push to `main`, GitHub Actions runs lint, typecheck, tests, the coverage gate, the build, and the smoke test.
+On pushes and pull requests targeting `main`, GitHub Actions runs lint, typecheck, tests, the coverage gate, the build, and the smoke test.
 
 ## Preview
 

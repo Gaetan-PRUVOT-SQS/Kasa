@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getProperty } from '../api/api'
 import { sampleProperty } from '../test/property'
@@ -57,6 +57,37 @@ describe('FicheLogement', () => {
     vi.mocked(getProperty).mockResolvedValue(null)
     renderFiche('/logement/aaaaaaaa')
     expect(await screen.findByRole('heading', { name: '404' })).toBeInTheDocument()
+  })
+
+  it('ignores a previous route response that arrives after the current property', async () => {
+    const user = userEvent.setup()
+    let resolvePrevious: (value: null) => void = () => {
+      throw new Error('La réponse précédente n’a pas été initialisée')
+    }
+    const previous = new Promise<null>((resolve) => {
+      resolvePrevious = resolve
+    })
+    vi.mocked(getProperty)
+      .mockReturnValueOnce(previous)
+      .mockResolvedValueOnce({ ...sampleProperty, title: 'Nouveau logement' })
+    render(
+      <MemoryRouter initialEntries={['/logement/c67ab8a7']}>
+        <Link to="/logement/aaaaaaaa">Autre logement</Link>
+        <Routes>
+          <Route path="/logement/:id" element={<FicheLogement />} />
+          <Route path="*" element={<ErrorPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Autre logement' }))
+    const heading = await screen.findByRole('heading', { name: 'Nouveau logement' })
+    await act(async () => {
+      resolvePrevious(null)
+      await previous
+    })
+    expect(heading).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: '404' })).not.toBeInTheDocument()
   })
 
   it('shows an error when the request fails', async () => {

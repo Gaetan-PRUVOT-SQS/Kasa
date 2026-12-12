@@ -100,8 +100,8 @@ describe('getProperty', () => {
     expect(fetch).toHaveBeenCalledWith('/api/properties/c67ab8a7')
   })
 
-  it('returns null on 404', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('missing', { status: 404 })))
+  it.each([400, 404])('returns null on %i', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('missing', { status })))
 
     await expect(getProperty('aaaaaaaa')).resolves.toBeNull()
   })

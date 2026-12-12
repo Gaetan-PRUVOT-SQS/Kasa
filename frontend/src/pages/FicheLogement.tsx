@@ -23,16 +23,23 @@ function FicheLogement() {
     setLoading(true)
     setError(null)
 
+    let active = true
     void getProperty(id)
       .then((item) => {
-        setProperty(item)
+        if (active) setProperty(item)
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Impossible de charger le logement')
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Impossible de charger le logement')
+        }
       })
       .finally(() => {
-        setLoading(false)
+        if (active) setLoading(false)
       })
+
+    return () => {
+      active = false
+    }
   }, [id])
 
   if (id === undefined) {

@@ -95,7 +95,7 @@ export async function getProperties(): Promise<Property[]> {
 export async function getProperty(id: string): Promise<Property | null> {
   const response = await fetch(`${API_BASE}/api/properties/${encodeURIComponent(id)}`)
 
-  if (response.status === 404) {
+  if (response.status === 404 || response.status === 400) {
     return null
   }
 
